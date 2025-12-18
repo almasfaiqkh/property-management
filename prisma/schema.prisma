@@ -1,0 +1,216 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  role      UserRole @default(OWNER)
+  name      String
+  email     String   @unique
+  phone     String?
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  properties Property[]
+  tickets    Ticket[]
+  messages   TicketMessage[]
+
+  @@map("users")
+}
+
+model Property {
+  id          String        @id @default(cuid())
+  ownerId     String
+  type        PropertyType
+  name        String
+  address     String
+  description String?
+  totalUnit   Int           @default(0) @map("total_unit")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  units       PropertyUnit[]
+  reports     Report[]
+  maintenance Maintenance[]
+
+  @@map("properties")
+}
+
+model PropertyUnit {
+  id          String         @id @default(cuid())
+  propertyId  String
+  unitName    String         @map("unit_name")
+  status      UnitStatus     @default(EMPTY)
+  price       Float
+  notes       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relations
+  property    Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenants     Tenant[]
+  payments    Payment[]
+  maintenance Maintenance[]
+
+  @@map("property_units")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  unitId    String
+  name      String
+  phone     String
+  idCard    String   @map("id_card")
+  startDate DateTime @map("start_date")
+  endDate   DateTime @map("end_date")
+  status    TenantStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  unit      PropertyUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  payments  Payment[]
+
+  @@map("tenants")
+}
+
+model Payment {
+  id          String       @id @default(cuid())
+  tenantId    String
+  unitId      String
+  amount      Float
+  month       String       // Format: YYYY-MM
+  status      PaymentStatus @default(PENDING)
+  proofImage  String?      @map("proof_image")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  unit        PropertyUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model Maintenance {
+  id          String            @id @default(cuid())
+  propertyId  String
+  unitId      String?
+  description String
+  cost        Float?
+  status      MaintenanceStatus @default(PENDING)
+  beforePhoto String?           @map("before_photo")
+  afterPhoto  String?           @map("after_photo")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt
+
+  // Relations
+  unit        PropertyUnit?     @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  property    Property          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("maintenance")
+}
+
+model Report {
+  id           String   @id @default(cuid())
+  propertyId   String
+  month        String   // Format: YYYY-MM
+  occupancyRate Float   @map("occupancy_rate")
+  revenue      Float
+  detailJson   String   @map("detail_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  property     Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  userId      String
+  title       String
+  description String
+  status      TicketStatus @default(OPEN)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    TicketMessage[]
+
+  @@map("tickets")
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  senderId  String
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("ticket_messages")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  OWNER
+}
+
+enum PropertyType {
+  KOST
+  VILLA
+  GUESTHOUSE
+  KONTRAKAN
+}
+
+enum UnitStatus {
+  EMPTY
+  OCCUPIED
+  MAINTENANCE
+  BOOKED
+}
+
+enum TenantStatus {
+  ACTIVE
+  CHECKOUT
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  LATE
+}
+
+enum MaintenanceStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Property Manager Logo">
+  <rect width="256" height="256" rx="28" fill="#0EA5E9"/>
+  <g transform="translate(40,36)">
+    <!-- Building -->
+    <rect x="18" y="38" width="72" height="110" rx="8" fill="#F8FAFC"/>
+    <g stroke="#0EA5E9" stroke-width="6" stroke-linecap="round">
+      <line x1="36" y1="60" x2="36" y2="80"/>
+      <line x1="72" y1="60" x2="72" y2="80"/>
+      <line x1="36" y1="96" x2="36" y2="116"/>
+      <line x1="72" y1="96" x2="72" y2="116"/>
+    </g>
+    <!-- House -->
+    <path d="M118 118 L160 86 L202 118 V172 C202 177.523 197.523 182 192 182 H128 C122.477 182 118 177.523 118 172 V118 Z" fill="#F8FAFC"/>
+    <path d="M114 116 L160 82 L206 116" stroke="#F1F5F9" stroke-width="10" stroke-linecap="round"/>
+    <path d="M114 116 L160 82 L206 116" stroke="#0369A1" stroke-width="6" stroke-linecap="round"/>
+    <rect x="144" y="142" width="32" height="40" rx="4" fill="#0EA5E9" opacity="0.15"/>
+    <!-- Door on building -->
+    <rect x="48" y="118" width="24" height="30" rx="3" fill="#0EA5E9" opacity="0.15"/>
+  </g>
+  <title>Property Management</title>
+</svg>
